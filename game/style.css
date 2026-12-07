@@ -1,0 +1,283 @@
+/* DRIFTLINE — cockpit glass: dark panels, thin starlight borders, amber
+   for fuel and warnings, mint for discoveries. Everything is DOM over a
+   full-window canvas, so a screenshot of the page is a screenshot of the
+   game, HUD and log included. */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #050810;
+  color: #dbe7f5;
+  font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.panel {
+  position: fixed;
+  background: rgba(8, 14, 26, 0.78);
+  border: 1px solid rgba(138, 184, 255, 0.28);
+  border-radius: 10px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+button {
+  font: inherit;
+  color: #dbe7f5;
+  background: rgba(38, 58, 92, 0.65);
+  border: 1px solid rgba(138, 184, 255, 0.4);
+  border-radius: 7px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+button:hover { background: rgba(58, 88, 138, 0.8); }
+button.primary {
+  background: rgba(146, 104, 24, 0.75);
+  border-color: #ffd166;
+  color: #ffeec2;
+}
+button.big { font-size: 17px; padding: 10px 22px; }
+button:disabled { opacity: 0.45; cursor: default; }
+
+kbd {
+  font: 11px ui-monospace, monospace;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0 5px;
+}
+
+/* ---- top bar ---- */
+#hud-top {
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 6px 14px;
+  flex-wrap: wrap;
+  z-index: 5;
+}
+.brand {
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #ffe9b0;
+  font-size: 15px;
+}
+.meter, .stat { display: flex; align-items: center; gap: 7px; }
+.meter label, .stat label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: #8fb4dd;
+}
+.num { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 26px; }
+.bar {
+  width: 110px;
+  height: 9px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.fill { height: 100%; border-radius: 5px; transition: width 0.25s ease; }
+.fill.fuel { background: linear-gradient(90deg, #c77f2a, #ffb454); }
+.fill.hull { background: linear-gradient(90deg, #3f9e63, #7fd08f); }
+.hud-buttons { margin-left: auto; display: flex; gap: 8px; }
+
+/* ---- context + station panels ---- */
+#context-panel {
+  top: 68px;
+  right: 10px;
+  width: 292px;
+  padding: 12px 14px;
+  z-index: 5;
+}
+#context-panel h2, #station-panel h2, #log-panel h2 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #ffe9b0;
+}
+#context-panel p { margin: 4px 0; font-size: 13.5px; line-height: 1.45; color: #c3d5ea; }
+#context-panel .cost { color: #ffd166; font-weight: 600; }
+
+#station-panel {
+  top: 68px;
+  right: 10px;
+  width: 330px;
+  padding: 14px 16px;
+  z-index: 6;
+}
+.station-note { font-size: 12.5px; color: #9db8d6; line-height: 1.45; margin: 0 0 10px; }
+.station-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.station-row button { flex: 1; font-size: 12.5px; }
+.upgrade {
+  border-top: 1px solid rgba(138, 184, 255, 0.16);
+  padding: 8px 0;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.upgrade .u-info { flex: 1; }
+.upgrade .u-name { font-size: 13.5px; font-weight: 600; }
+.upgrade .u-desc { font-size: 12px; color: #9db8d6; line-height: 1.35; }
+.upgrade .u-pips { color: #ffd166; letter-spacing: 2px; font-size: 11px; }
+.upgrade button { font-size: 12.5px; white-space: nowrap; }
+#btn-depart { width: 100%; margin-top: 10px; }
+
+/* ---- survey log ---- */
+#log-panel {
+  left: 10px;
+  bottom: 10px;
+  width: 372px;
+  max-height: 196px;
+  padding: 10px 14px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+}
+#log-list {
+  margin: 0;
+  padding: 0 2px 0 0;
+  list-style: none;
+  overflow-y: auto;
+  font-size: 12.8px;
+  line-height: 1.5;
+  color: #c3d5ea;
+}
+#log-list li { margin: 2px 0; }
+#log-list .sol { color: #7e97b5; font-size: 11px; margin-right: 6px; }
+#log-list li.found { color: #a9f5cd; }
+
+/* ---- prompts and toast ---- */
+#prompt-line {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  background: rgba(8, 14, 26, 0.85);
+  border: 1px solid rgba(255, 209, 102, 0.55);
+  color: #ffeec2;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 14.5px;
+  z-index: 7;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#toast {
+  position: fixed;
+  left: 50%;
+  top: 84px;
+  transform: translateX(-50%);
+  background: rgba(30, 20, 8, 0.9);
+  border: 1px solid #ffd166;
+  color: #ffeec2;
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-size: 15px;
+  z-index: 8;
+  pointer-events: none;
+}
+
+/* ---- touch controls ---- */
+#touch-controls {
+  position: fixed;
+  right: 14px;
+  bottom: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 7;
+}
+#touch-controls[hidden] { display: none; }
+#touch-controls button {
+  width: 74px;
+  height: 54px;
+  border-radius: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  background: rgba(38, 58, 92, 0.55);
+}
+@media (pointer: coarse) {
+  #touch-controls:not([hidden]) { display: flex; }
+  #log-panel { width: 300px; max-height: 150px; }
+  .bar { width: 70px; }
+}
+
+/* ---- overlays ---- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(3, 6, 14, 0.55);
+  z-index: 10;
+  padding: 18px;
+}
+.overlay[hidden] { display: none; }
+.overlay-card {
+  max-width: 620px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: rgba(8, 14, 26, 0.92);
+  border: 1px solid rgba(138, 184, 255, 0.4);
+  border-radius: 14px;
+  padding: 28px 34px;
+  text-align: center;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6);
+}
+.overlay-card h1 {
+  margin: 0;
+  font-size: 42px;
+  letter-spacing: 10px;
+  color: #ffe9b0;
+  font-weight: 700;
+}
+.overlay-card .tagline {
+  margin: 4px 0 14px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: #8fb4dd;
+}
+.overlay-card p { line-height: 1.6; color: #c3d5ea; font-size: 14.5px; }
+.controls {
+  text-align: left;
+  margin: 16px auto;
+  max-width: 480px;
+  line-height: 1.9;
+  font-size: 13.5px;
+  color: #c3d5ea;
+  list-style: none;
+  padding: 0;
+}
+.fine { font-size: 12px; color: #7e97b5; }
+.stats {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 22px;
+  justify-content: center;
+  margin: 16px 0;
+  font-size: 14.5px;
+}
+.stats dt { color: #8fb4dd; text-align: right; }
+.stats dd { margin: 0; font-weight: 600; text-align: left; }

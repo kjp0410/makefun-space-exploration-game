@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>DRIFTLINE — a survey of the Ashfall Reach</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- Top bar: the ship's figures, always on screen. -->
+<header id="hud-top" class="panel">
+  <div class="brand">DRIFTLINE</div>
+  <div class="meter">
+    <label>Fuel</label>
+    <div class="bar"><div id="fuel-fill" class="fill fuel"></div></div>
+    <span id="fuel-num" class="num">100</span>
+  </div>
+  <div class="meter">
+    <label>Hull</label>
+    <div class="bar"><div id="hull-fill" class="fill hull"></div></div>
+    <span id="hull-num" class="num">100</span>
+  </div>
+  <div class="stat"><label>Data</label><span id="data-num" class="num">0</span></div>
+  <div class="stat"><label>Chart</label><span id="frag-num" class="num">0 / 3</span></div>
+  <div class="stat"><label>Sol</label><span id="sol-num" class="num">1</span></div>
+  <nav class="hud-buttons">
+    <button id="btn-map" type="button">Star map <kbd>M</kbd></button>
+    <button id="btn-dock" type="button" hidden>Dock <kbd>B</kbd></button>
+    <button id="btn-tow" type="button" hidden>Emergency tow <kbd>T</kbd></button>
+  </nav>
+</header>
+
+<!-- Context panel: what you are looking at, and what it would cost. -->
+<aside id="context-panel" class="panel" hidden>
+  <h2 id="ctx-title">—</h2>
+  <p id="ctx-body">—</p>
+  <p id="ctx-cost" class="cost"></p>
+  <button id="btn-jump" type="button" hidden>Jump</button>
+</aside>
+
+<!-- Station panel: trade data for fuel, repairs and fittings. -->
+<section id="station-panel" class="panel" hidden>
+  <h2 id="station-title">Station</h2>
+  <p class="station-note">Data is the Reach's currency: charts, salvage and discoveries, traded for everything a ship needs.</p>
+  <div class="station-row">
+    <button id="btn-fuel" type="button">Refuel — 1 data → 4 fuel</button>
+    <button id="btn-repair" type="button">Repair — 1 data → 3 hull</button>
+  </div>
+  <div id="upgrade-list"></div>
+  <button id="btn-depart" type="button" class="primary">Depart</button>
+</section>
+
+<!-- The survey log: everything the ship has found, in order. -->
+<aside id="log-panel" class="panel">
+  <h2>Survey log</h2>
+  <ol id="log-list"></ol>
+</aside>
+
+<div id="prompt-line" hidden></div>
+<div id="toast" hidden></div>
+
+<!-- Touch controls: a stick steers (left thumb), these act (right thumb). -->
+<div id="touch-controls" hidden>
+  <button id="tc-scan" type="button">SCAN</button>
+  <button id="tc-mine" type="button">TAKE</button>
+  <button id="tc-map" type="button">MAP</button>
+</div>
+
+<!-- Title screen. -->
+<section id="title-screen" class="overlay">
+  <div class="overlay-card">
+    <h1>DRIFTLINE</h1>
+    <p class="tagline">A survey of the Ashfall Reach</p>
+    <p>Generations ago the First Drift crossed this cluster and vanished, leaving
+       three chart fragments scattered on far worlds — and one signal, still
+       broadcasting, that answers only to a complete chart. You fly the survey
+       ship <em>Driftline</em>: hop system to system, scan what you find, trade
+       your data for fuel and steel, and go further than anyone has.</p>
+    <ul class="controls">
+      <li><kbd>W A S D</kbd> / arrows — thrust (the ship drifts; fly gently)</li>
+      <li><kbd>Shift</kbd> — boost, at a price in fuel</li>
+      <li><kbd>E</kbd> hold — scan a nearby world</li>
+      <li><kbd>F</kbd> — skim helium-3 or mine salvage</li>
+      <li><kbd>M</kbd> — star map · click a system, click again to jump</li>
+      <li><kbd>B</kbd> — dock at a station · <kbd>T</kbd> — emergency tow</li>
+    </ul>
+    <button id="btn-begin" type="button" class="primary big">Begin the survey</button>
+    <p id="seed-line" class="fine"></p>
+  </div>
+</section>
+
+<!-- End screen (win or lost). -->
+<section id="end-screen" class="overlay" hidden>
+  <div class="overlay-card">
+    <h1 id="end-title">—</h1>
+    <p id="end-body">—</p>
+    <dl id="end-stats" class="stats"></dl>
+    <button id="btn-again" type="button" class="primary big">Survey a new Reach</button>
+  </div>
+</section>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

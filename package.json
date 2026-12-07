@@ -1,0 +1,1 @@
+{"description":"DRIFTLINE — a space exploration game for make.fun's best-space-exploration-game bounty.","name":"driftline","private":true,"scripts":{"handin":"node main.ts","serve":"node serve.ts"},"type":"module"}
